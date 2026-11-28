@@ -14,3 +14,7 @@
 /dockapp/obj/
 /dockapp/backdrop.png
 /standalone/
+
+# backend build output
+backend/bin/
+backend/obj/

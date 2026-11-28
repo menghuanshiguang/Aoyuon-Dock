@@ -47,6 +47,22 @@ v0.2.1 起每个图标带标签，选中项显示为蓝色胶囊 + 径向辉光�
 当前版本的限制：背景是启动时读取的静态图（exe 旁 `backdrop.png` 或内置渐变），
 不随窗口实时变化；没有托盘网络/音量图标；没有图标放大、拖拽排序；仅主屏底部任务栏。
 
+## Backend API（当前优先）
+
+任务栏数据后端在 [`backend/`](backend/README.md)。它只读当前用户的固定项、固定且运行、运行窗口和系统槽位，输出 JSON，并提供本地 HTTP：
+
+```powershell
+backend\bin\Release\net8.0-windows\AoyuonDock.Backend.exe --json
+backend\bin\Release\net8.0-windows\AoyuonDock.Backend.exe --serve --port 8765
+```
+
+```text
+GET http://127.0.0.1:8765/api/taskbar
+GET http://127.0.0.1:8765/health
+```
+
+字段、匹配规则和限制见 [`backend/README.md`](backend/README.md)。
+
 以下为 v0.1.0 的注入式实现（legacy）。
 
 Aoyuon-Dock 不替换任务栏、不新建一个悬浮窗口，而是把 explorer 里现有的
