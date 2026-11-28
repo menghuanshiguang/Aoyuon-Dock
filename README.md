@@ -6,6 +6,40 @@
 
 ![原生任务栏与 Aoyuon-Dock 对比](docs/before-after.png)
 
+## v0.2 独立悬浮 Dock（新方向）
+
+![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)
+
+`dockapp/` 是一个独立的 WinUI3 悬浮 Dock：它不使用系统 `Windows.UI.Composition`
+的自定义 effect 白名单，而是直接使用现成的
+[LiquidGlassWinUI](https://github.com/luckyelysia/LiquidGlassWinUI) 库
+（`LiquidGlassBrush` + 其 native `CustomEffectRuntimeNative.dll`）渲染液态玻璃。
+Dock 自己枚举快捷方式与运行窗口、显示图标/时钟，运行时隐藏
+`Shell_TrayWnd`，右键 **Exit Aoyuon Dock** 或正常关闭时恢复原生任务栏。
+
+```text
+dockapp/
+  DockApp.csproj        net8.0-windows10.0.19041, WindowsAppSDK 2.2.0, x64
+  MainWindow.xaml       LiquidGlassBrush 852x64, 图标条 + 时钟
+  MainWindow.xaml.cs    快捷方式图标 / EnumWindows 运行窗口 / 点击激活
+  App.xaml.cs          单实例、退出恢复任务栏、日志
+  app.manifest         PerMonitorV2 + requireAdministrator
+  Assets/backdrop.png  内置渐变背景；可用 exe 旁的 backdrop.png 覆盖
+```
+
+构建（本机已验证）：
+
+```bat
+D:\dsh\dotnet\dotnet.exe build dockapp\DockApp.csproj -c Release -p:Platform=x64
+```
+
+运行 `dockapp\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\AoyuonDock.exe`。
+程序带 `requireAdministrator` manifest，会请求 UAC；隐藏/恢复任务栏需要管理员权限。
+当前版本的限制：背景是启动时读取的静态图（exe 旁 `backdrop.png` 或内置渐变），
+不随窗口实时变化；没有托盘网络/音量图标；没有图标放大、拖拽排序；仅主屏底部任务栏。
+
+以下为 v0.1.0 的注入式实现（legacy）。
+
 Aoyuon-Dock 不替换任务栏、不新建一个悬浮窗口，而是把 explorer 里现有的
 `Taskbar.TaskbarFrame` / `SystemTray.SystemTrayFrame` 直接改成两个玻璃岛：
 左边是应用 Dock，右边是托盘。开始按钮、任务按钮、托盘图标、时钟、跳转列表、

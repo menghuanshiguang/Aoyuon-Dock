@@ -9,3 +9,8 @@
 /payload/payload.cpp
 *.log
 *.bmp
+
+/dockapp/bin/
+/dockapp/obj/
+/dockapp/backdrop.png
+/standalone/

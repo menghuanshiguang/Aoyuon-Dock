@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="DockApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lg="using:LiquidGlassWinUI"
+    Title="Aoyuon Dock">
+
+    <Grid x:Name="Root" Background="Transparent">
+        <Image x:Name="BackdropImage" Source="ms-appx:///Assets/backdrop.png" Stretch="Fill" />
+        <Border x:Name="DockGlass"
+                Width="852" Height="64" CornerRadius="32"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border.Background>
+                <lg:LiquidGlassBrush
+                    BlurAmount="2.2"
+                    RefThickness="22"
+                    RefFactor="1.35"
+                    RefDispersion="7.0"
+                    DispersionRange="1.0"
+                    RefFresnelRange="30"
+                    RefFresnelHardness="20"
+                    RefFresnelFactor="20"
+                    GlareRange="30"
+                    GlareHardness="20"
+                    GlareFactor="90"
+                    GlareConvergence="50"
+                    GlareOppositeFactor="80"
+                    GlareAngle="-45"
+                    Magnification="1.0"
+                    ShapeRadius="1.0"
+                    ShapeRoundness="2.0"
+                    TintA="0.28" />
+            </Border.Background>
+            <Grid>
+                <StackPanel x:Name="IconPanel" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Spacing="6" Margin="0,0,110,0" />
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,24,0" Spacing="-2">
+                    <TextBlock x:Name="ClockText" FontSize="13" FontWeight="SemiBold"
+                               Foreground="White" TextAlignment="Right" />
+                    <TextBlock x:Name="DateText" FontSize="9" Opacity="0.72"
+                               Foreground="White" TextAlignment="Right" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
