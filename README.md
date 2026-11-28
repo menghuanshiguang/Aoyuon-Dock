@@ -6,7 +6,7 @@
 
 ![原生任务栏与 Aoyuon-Dock 对比](docs/before-after.png)
 
-## v0.2.1 独立悬浮 Dock（新方向）
+## v0.2.2 独立悬浮 Dock（新方向）
 
 ![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)
 
@@ -20,7 +20,7 @@ Dock 自己枚举快捷方式与运行窗口、显示图标/时钟，运行时�
 ```text
 dockapp/
   DockApp.csproj        net8.0-windows10.0.19041, WindowsAppSDK 2.2.0, x64
-  MainWindow.xaml       LiquidGlassBrush 920x76, 图标 + 标签 + 选中胶囊/辉光 + 时钟
+  MainWindow.xaml       LiquidGlassBrush 916x76, 图标 + 标签 + 选中胶囊/辉光 + 时钟
   MainWindow.xaml.cs    快捷方式图标 / EnumWindows 运行窗口 / 点击激活 / 选中态
   App.xaml.cs          单实例、退出恢复任务栏、日志
   app.manifest         PerMonitorV2 + requireAdministrator

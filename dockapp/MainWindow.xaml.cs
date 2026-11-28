@@ -54,6 +54,9 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hWnd, int index, int value);
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
     [DllImport("gdi32.dll")]
     private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom,
         int width, int height);
@@ -176,6 +179,8 @@ public sealed partial class MainWindow : Window
                 presenter.IsMinimizable = false;
             }
             App.Log("presenter done");
+            int borderNone = unchecked((int)0xFFFFFFFE);
+            DwmSetWindowAttribute(hwnd, 34, ref borderNone, sizeof(int));
 
             // 1230x96 physical pixels at the bottom centre of a 2560x1440 display.
             appWindow.MoveAndResize(new RectInt32(590, 1314, 1380, 120));

@@ -9,7 +9,7 @@
     <Grid x:Name="Root" Background="Transparent">
         <Image x:Name="BackdropImage" Source="ms-appx:///Assets/backdrop.png" Stretch="Fill" />
         <Border x:Name="DockGlass"
-                Width="920" Height="76" CornerRadius="38"
+                Width="916" Height="76" CornerRadius="38"
                 BorderThickness="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center">
             <Border.BorderBrush>
