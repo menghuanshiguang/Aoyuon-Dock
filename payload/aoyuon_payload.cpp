@@ -716,6 +716,13 @@ static void RestoreDock()
         }
     }
 
+    if (!g_savedOriginal) {
+        // A fresh payload may be injected only to run --restore.  Do not
+        // overwrite the taskbar's native brushes in that case.
+        Log(L"restore: no saved original; leaving XAML untouched");
+        return;
+    }
+
     auto frame = g_taskbarFrame;
     frame.HorizontalAlignment(wux::HorizontalAlignment::Stretch);
     frame.VerticalAlignment(wux::VerticalAlignment::Stretch);
