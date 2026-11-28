@@ -8,7 +8,7 @@
 
 ## v0.2.3 独立悬浮 Dock（新方向）
 
-> v0.2.2 因增量构建遗留的 XBF 导致启动崩溃；v0.2.3 已清理后重建修复。请使用 v0.2.3，不要再用 v0.2.2。
+> v0.2.2 的 `dotnet publish` 输出漏掉 `AoyuonDock.pri`，XAML 资源无法加载导致启动崩溃；v0.2.3 改为打包包含 PRI 的 build 输出，已实机管理员启动验证。请使用 v0.2.3，不要再用 v0.2.2。
 
 ![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)
 
