@@ -42,6 +42,8 @@ Win 键、任务视图仍然是系统原生控件，只是外观和可点击区�
 > 需要管理员权限。explorer.exe 在本机是 High 完整性级别，非管理员无法
 > `OpenProcess(PROCESS_VM_WRITE)` 写入 payload。
 
+explorer 重启或系统重启后 payload 不会保留，需要重新运行 `AoyuonDock.exe`。
+
 ### 命令行
 
 ```text
