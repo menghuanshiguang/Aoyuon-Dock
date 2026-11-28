@@ -63,6 +63,12 @@ public sealed partial class MainWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS { public int cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight; }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
+
     [DllImport("gdi32.dll")]
     private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom,
         int width, int height);
@@ -177,8 +183,12 @@ public sealed partial class MainWindow : Window
 
             var hwnd = WindowNative.GetWindowHandle(this);
             App.Log($"hwnd={hwnd}");
-            var excluded = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
-            App.Log($"capture exclude={excluded}");
+            if (Environment.GetEnvironmentVariable("AOYUON_NO_WDA") != "1")
+            {
+                var excluded = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
+                App.Log($"capture exclude={excluded}");
+            }
+            else App.Log("capture exclude skipped (debug)");
 
             var appWindow = AppWindow;
             if (appWindow.Presenter is OverlappedPresenter presenter)
@@ -189,8 +199,6 @@ public sealed partial class MainWindow : Window
                 presenter.IsMinimizable = false;
             }
             App.Log("presenter done");
-            int borderNone = unchecked((int)0xFFFFFFFE);
-            DwmSetWindowAttribute(hwnd, 34, ref borderNone, sizeof(int));
 
             // 1230x96 physical pixels at the bottom centre of a 2560x1440 display.
             appWindow.MoveAndResize(new RectInt32(590, 1314, 1380, 120));
@@ -202,10 +210,16 @@ public sealed partial class MainWindow : Window
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             App.Log("topmost done");
 
-            var rgn = CreateRoundRectRgn(0, 0, 1380, 120, 38, 38);
+            var rgn = CreateRoundRectRgn(2, 2, 1378, 118, 38, 38);
             SetWindowRgn(hwnd, rgn, true);
             App.Log("region done");
+            Activated += (_, _) => ApplyBorderlessFrame();
 
+            if (Environment.GetEnvironmentVariable("AOYUON_STATIC") == "1")
+            {
+                App.Log("live capture skipped (debug static)");
+                return;
+            }
             _liveBitmap = new WriteableBitmap(1380, 120);
             BackdropImage.Source = _liveBitmap;
             _capture = new DesktopCapture(590, 1314, 1380, 120);
@@ -278,6 +292,17 @@ public sealed partial class MainWindow : Window
             App.Log("MainWindow exception: " + ex);
             throw;
         }
+    }
+
+    private void ApplyBorderlessFrame()
+    {
+        var hwnd = WindowNative.GetWindowHandle(this);
+        int borderNone = unchecked((int)0xFFFFFFFE);
+        DwmSetWindowAttribute(hwnd, 34, ref borderNone, sizeof(int));
+        int corner = 2;
+        DwmSetWindowAttribute(hwnd, 33, ref corner, sizeof(int));
+        var margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
+        DwmExtendFrameIntoClientArea(hwnd, ref margins);
     }
 
     private void UpdateClock()

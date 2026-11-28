@@ -10,16 +10,8 @@
         <Image x:Name="BackdropImage" Source="ms-appx:///Assets/backdrop.png" Stretch="Fill" />
         <Border x:Name="DockGlass"
                 Width="916" Height="76" CornerRadius="38"
-                BorderThickness="1"
+                BorderThickness="0"
                 HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#7AFFFFFF" Offset="0" />
-                    <GradientStop Color="#26FFFFFF" Offset="0.30" />
-                    <GradientStop Color="#14000000" Offset="0.82" />
-                    <GradientStop Color="#40000000" Offset="1" />
-                </LinearGradientBrush>
-            </Border.BorderBrush>
             <Border.Background>
                 <lg:LiquidGlassBrush
                     BlurAmount="1.5"
@@ -29,10 +21,10 @@
                     DispersionRange="1.0"
                     RefFresnelRange="30"
                     RefFresnelHardness="20"
-                    RefFresnelFactor="28"
-                    GlareRange="30"
+                    RefFresnelFactor="16"
+                    GlareRange="36"
                     GlareHardness="20"
-                    GlareFactor="150"
+                    GlareFactor="110"
                     GlareConvergence="50"
                     GlareOppositeFactor="80"
                     GlareAngle="-45"
