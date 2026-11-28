@@ -35,6 +35,8 @@ D:\dsh\dotnet\dotnet.exe build dockapp\DockApp.csproj -c Release -p:Platform=x64
 
 运行 `dockapp\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\AoyuonDock.exe`。
 程序带 `requireAdministrator` manifest，会请求 UAC；隐藏/恢复任务栏需要管理员权限。
+本次视觉验证是在未提升权限的预览进程 + PowerShell 手动隐藏任务栏下完成的；
+`AoyuonDock.exe` 自带的提升隐藏/恢复路径还需要一次 UAC 交互验证。
 当前版本的限制：背景是启动时读取的静态图（exe 旁 `backdrop.png` 或内置渐变），
 不随窗口实时变化；没有托盘网络/音量图标；没有图标放大、拖拽排序；仅主屏底部任务栏。
 
