@@ -122,7 +122,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            Log("OnLaunched exception: " + ex);
+            Log("OnLaunched exception: " + ex.ToString());
             RestoreTaskbar();
             throw;
         }

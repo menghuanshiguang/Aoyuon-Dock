@@ -6,7 +6,9 @@
 
 ![原生任务栏与 Aoyuon-Dock 对比](docs/before-after.png)
 
-## v0.2.2 独立悬浮 Dock（新方向）
+## v0.2.3 独立悬浮 Dock（新方向）
+
+> v0.2.2 因增量构建遗留的 XBF 导致启动崩溃；v0.2.3 已清理后重建修复。请使用 v0.2.3，不要再用 v0.2.2。
 
 ![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)
 
