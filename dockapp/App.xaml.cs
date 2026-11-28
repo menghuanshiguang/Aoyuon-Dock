@@ -26,7 +26,9 @@ public partial class App : Application
         {
             lock (LogLock)
             {
-                File.AppendAllText(@"D:\dsh\Aoyuon-Dock\dockapp.log",
+                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AoyuonDock");
+                Directory.CreateDirectory(dir);
+                File.AppendAllText(Path.Combine(dir, "dockapp.log"),
                     $"{DateTime.Now:HH:mm:ss.fff} {message}\r\n");
             }
         }

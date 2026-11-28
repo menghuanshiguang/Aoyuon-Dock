@@ -6,7 +6,7 @@
 
 ![原生任务栏与 Aoyuon-Dock 对比](docs/before-after.png)
 
-## v0.2 独立悬浮 Dock（新方向）
+## v0.2.1 独立悬浮 Dock（新方向）
 
 ![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)
 
@@ -20,8 +20,8 @@ Dock 自己枚举快捷方式与运行窗口、显示图标/时钟，运行时�
 ```text
 dockapp/
   DockApp.csproj        net8.0-windows10.0.19041, WindowsAppSDK 2.2.0, x64
-  MainWindow.xaml       LiquidGlassBrush 852x64, 图标条 + 时钟
-  MainWindow.xaml.cs    快捷方式图标 / EnumWindows 运行窗口 / 点击激活
+  MainWindow.xaml       LiquidGlassBrush 920x76, 图标 + 标签 + 选中胶囊/辉光 + 时钟
+  MainWindow.xaml.cs    快捷方式图标 / EnumWindows 运行窗口 / 点击激活 / 选中态
   App.xaml.cs          单实例、退出恢复任务栏、日志
   app.manifest         PerMonitorV2 + requireAdministrator
   Assets/backdrop.png  内置渐变背景；可用 exe 旁的 backdrop.png 覆盖
@@ -35,6 +35,9 @@ D:\dsh\dotnet\dotnet.exe build dockapp\DockApp.csproj -c Release -p:Platform=x64
 
 运行 `dockapp\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\AoyuonDock.exe`。
 程序带 `requireAdministrator` manifest，会请求 UAC；隐藏/恢复任务栏需要管理员权限。
+v0.2.1 起每个图标带标签，选中项显示为蓝色胶囊 + 径向辉光；玻璃仍由
+`LiquidGlassBrush` 渲染，没有自写 shader。
+
 本次视觉验证是在未提升权限的预览进程 + PowerShell 手动隐藏任务栏下完成的；
 `AoyuonDock.exe` 自带的提升隐藏/恢复路径还需要一次 UAC 交互验证。
 当前版本的限制：背景是启动时读取的静态图（exe 旁 `backdrop.png` 或内置渐变），

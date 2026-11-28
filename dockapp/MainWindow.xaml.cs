@@ -10,6 +10,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
 using Windows.Storage.Streams;
@@ -177,7 +178,7 @@ public sealed partial class MainWindow : Window
             App.Log("presenter done");
 
             // 1230x96 physical pixels at the bottom centre of a 2560x1440 display.
-            appWindow.MoveAndResize(new RectInt32(638, 1338, 1284, 96));
+            appWindow.MoveAndResize(new RectInt32(590, 1314, 1380, 120));
             App.Log("MoveAndResize done");
 
             var exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
@@ -186,7 +187,7 @@ public sealed partial class MainWindow : Window
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             App.Log("topmost done");
 
-            var rgn = CreateRoundRectRgn(0, 0, 1284, 96, 96, 96);
+            var rgn = CreateRoundRectRgn(0, 0, 1380, 120, 38, 38);
             SetWindowRgn(hwnd, rgn, true);
             App.Log("region done");
 
@@ -344,6 +345,7 @@ public sealed partial class MainWindow : Window
                 });
             }
             App.Log("total icons: " + IconPanel.Children.Count);
+            if (_selectedIndex < 0 && _iconDecor.Count > 0) SelectIcon(0);
             App.Log($"layout win={AppWindow.Size.Width}x{AppWindow.Size.Height} root={Root.ActualWidth}x{Root.ActualHeight} glass={DockGlass.ActualWidth}x{DockGlass.ActualHeight} icons={IconPanel.ActualWidth} clock={ClockText.ActualWidth} clockvis={ClockText.Visibility}");
         }
         catch (Exception ex)
@@ -352,30 +354,124 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void AddIcon(BitmapImage bitmap, string tooltip, Action onClick)
+    private void AddIcon(BitmapImage bitmap, string label, Action onClick)
     {
         var image = new XamlImage
         {
             Source = bitmap,
-            Width = 30,
-            Height = 30,
-            Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform
+            Width = 24,
+            Height = 24,
+            Stretch = Stretch.Uniform
         };
+        AddDockItem(image, label, onClick);
+    }
+
+    private readonly List<(Border Pill, Border Glow)> _iconDecor = new();
+    private int _selectedIndex = -1;
+
+    private static RadialGradientBrush MakeGlowBrush()
+    {
+        var b = new RadialGradientBrush
+        {
+            Center = new Windows.Foundation.Point(0.5, 0.5),
+            GradientOrigin = new Windows.Foundation.Point(0.5, 0.5),
+            RadiusX = 0.55,
+            RadiusY = 0.55
+        };
+        b.GradientStops.Add(new GradientStop
+        {
+            Color = Windows.UI.Color.FromArgb(150, 59, 130, 246),
+            Offset = 0
+        });
+        b.GradientStops.Add(new GradientStop
+        {
+            Color = Windows.UI.Color.FromArgb(0, 59, 130, 246),
+            Offset = 1
+        });
+        return b;
+    }
+
+    private void AddDockItem(UIElement icon, string label, Action onClick)
+    {
+        var glow = new Border
+        {
+            Width = 62,
+            Height = 56,
+            CornerRadius = new CornerRadius(21),
+            Background = MakeGlowBrush(),
+            Opacity = 0,
+            IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var pill = new Border
+        {
+            Width = 50,
+            Height = 52,
+            CornerRadius = new CornerRadius(17),
+            Background = new SolidColorBrush(Colors.Transparent),
+            IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var text = new TextBlock
+        {
+            Text = label,
+            FontSize = 9,
+            MaxWidth = 52,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(220, 226, 236, 255))
+        };
+        var stack = new StackPanel
+        {
+            Spacing = 2,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        stack.Children.Add(icon);
+        stack.Children.Add(text);
+
+        var grid = new Grid { Width = 56, Height = 64 };
+        grid.Children.Add(glow);
+        grid.Children.Add(pill);
+        grid.Children.Add(stack);
+
         var button = new Button
         {
-            Content = image,
-            Width = 48,
-            Height = 48,
-            Padding = new Thickness(6),
-            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Colors.Transparent),
+            Content = grid,
+            Width = 56,
+            Height = 64,
+            Padding = new Thickness(0),
+            Background = new SolidColorBrush(Colors.Transparent),
             BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(14),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center
         };
-        ToolTipService.SetToolTip(button, tooltip);
-        button.Click += (_, _) => onClick();
+        ToolTipService.SetToolTip(button, label);
+        var index = _iconDecor.Count;
+        _iconDecor.Add((pill, glow));
+        button.Click += (_, _) =>
+        {
+            SelectIcon(index);
+            onClick();
+        };
         IconPanel.Children.Add(button);
+    }
+
+    private void SelectIcon(int index)
+    {
+        for (var i = 0; i < _iconDecor.Count; i++)
+        {
+            var selected = i == index;
+            _iconDecor[i].Pill.Background = new SolidColorBrush(selected
+                ? Windows.UI.Color.FromArgb(225, 37, 99, 235)
+                : Colors.Transparent);
+            _iconDecor[i].Glow.Opacity = selected ? 1 : 0;
+        }
+        _selectedIndex = index;
     }
 
     private static string ResolveShortcutTarget(string lnk)
@@ -482,8 +578,7 @@ public sealed partial class MainWindow : Window
             {
                 Width = 9,
                 Height = 9,
-                Fill = new Microsoft.UI.Xaml.Media.SolidColorBrush(
-                    Windows.UI.Color.FromArgb(255, 76, 194, 255)),
+                Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 76, 194, 255)),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(i % 2 == 1 ? 13 : 0, i / 2 == 1 ? 13 : 0, 0, 0)
@@ -491,23 +586,11 @@ public sealed partial class MainWindow : Window
             logo.Children.Add(square);
         }
 
-        var button = new Button
-        {
-            Content = logo,
-            Width = 48,
-            Height = 48,
-            Padding = new Thickness(13),
-            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Colors.Transparent),
-            BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(12)
-        };
-        ToolTipService.SetToolTip(button, "Start");
-        button.Click += (_, _) =>
+        AddDockItem(logo, "开始", () =>
         {
             keybd_event(VK_LWIN, 0, 0, UIntPtr.Zero);
             keybd_event(VK_LWIN, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
-        };
-        IconPanel.Children.Add(button);
+        });
     }
 
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
