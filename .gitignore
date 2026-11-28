@@ -1,0 +1,11 @@
+/target/
+/_research/
+/dist/
+/payload/*.dll
+/payload/*.o
+/payload/*.ii
+/payload/*.s
+/payload/style.cpp
+/payload/payload.cpp
+*.log
+*.bmp
