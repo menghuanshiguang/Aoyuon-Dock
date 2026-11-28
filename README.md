@@ -6,8 +6,10 @@
 
 ![原生任务栏与 Aoyuon-Dock 对比](docs/before-after.png)
 
-## v0.2.3 独立悬浮 Dock（新方向）
+## v0.2.4 独立悬浮 Dock（新方向）
 
+> v0.2.4 起背景改为 **DXGI Desktop Duplication 实时捕获**（30fps），玻璃采样的是 dock 背后的实时桌面，不再是静态 `backdrop.png`；窗口用 `WDA_EXCLUDEFROMCAPTURE` 排除自身，避免自采样。因此系统截图/截屏工具里看不到这条 dock，这是预期行为。
+>
 > v0.2.2 的 `dotnet publish` 输出漏掉 `AoyuonDock.pri`，XAML 资源无法加载导致启动崩溃；v0.2.3 改为打包包含 PRI 的 build 输出，已实机管理员启动验证。请使用 v0.2.3，不要再用 v0.2.2。
 
 ![Aoyuon-Dock 独立悬浮 Dock](docs/standalone.png)

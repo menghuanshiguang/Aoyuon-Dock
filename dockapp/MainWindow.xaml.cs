@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Xaml.Media.Imaging;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.UI;
@@ -43,6 +45,10 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
+    private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
 
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
@@ -141,6 +147,8 @@ public sealed partial class MainWindow : Window
     private readonly HashSet<string> _pinnedPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _seenProcessPaths = new(StringComparer.OrdinalIgnoreCase);
     private long _tick;
+    private DesktopCapture? _capture;
+    private WriteableBitmap? _liveBitmap;
 
     public MainWindow()
     {
@@ -169,6 +177,8 @@ public sealed partial class MainWindow : Window
 
             var hwnd = WindowNative.GetWindowHandle(this);
             App.Log($"hwnd={hwnd}");
+            var excluded = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
+            App.Log($"capture exclude={excluded}");
 
             var appWindow = AppWindow;
             if (appWindow.Presenter is OverlappedPresenter presenter)
@@ -195,6 +205,28 @@ public sealed partial class MainWindow : Window
             var rgn = CreateRoundRectRgn(0, 0, 1380, 120, 38, 38);
             SetWindowRgn(hwnd, rgn, true);
             App.Log("region done");
+
+            _liveBitmap = new WriteableBitmap(1380, 120);
+            BackdropImage.Source = _liveBitmap;
+            _capture = new DesktopCapture(590, 1314, 1380, 120);
+            _capture.FrameReady += (pixels, stride) =>
+            {
+                var copy = new byte[pixels.Length];
+                System.Buffer.BlockCopy(pixels, 0, copy, 0, pixels.Length);
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    try
+                    {
+                        using var stream = _liveBitmap.PixelBuffer.AsStream();
+                        stream.Write(copy, 0, copy.Length);
+                        _liveBitmap.Invalidate();
+                    }
+                    catch (Exception ex) { App.Log("live frame failed: " + ex.Message); }
+                });
+            };
+            _capture.Failed += msg => App.Log("capture failed: " + msg);
+            _capture.Start();
+            App.Log("live capture started");
 
             _taskbarTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _taskbarTimer.Tick += (_, _) =>
@@ -226,6 +258,8 @@ public sealed partial class MainWindow : Window
                 App.Log("Closed");
                 _taskbarTimer.Stop();
                 _clockTimer.Stop();
+                _capture?.Dispose();
+                _capture = null;
                 var tray = FindWindow("Shell_TrayWnd", null);
                 if (tray != IntPtr.Zero)
                 {
